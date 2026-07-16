@@ -8,34 +8,44 @@
     xmlns="http://www.mendix.com/widget/1.0/"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
-
     <name>Native Chart</name>
-    <description>Displays a configurable native bar chart from JSON.</description>
+    <description>Displays configurable native bar and pie charts from JSON.</description>
     <icon />
-
     <properties>
-
-        <propertyGroup caption="Data">
-
+        <propertyGroup caption="Chart Configuration">
             <property
                 key="chartJson"
                 type="attribute"
                 required="true">
-
                 <caption>Chart JSON</caption>
-
-                <description>
-                    JSON string containing the chart configuration.
-                </description>
-
+                <description>JSON containing chart data.</description>
                 <attributeTypes>
                     <attributeType name="String"/>
                 </attributeTypes>
-
             </property>
-
+            <property
+                key="chartType"
+                type="enumeration"
+                required="true"
+                defaultValue="bar">
+                <caption>Chart Type</caption>
+                <description>Select chart visualization type.</description>
+                <enumerationValues>
+                    <enumerationValue key="bar">
+                        Bar Chart
+                    </enumerationValue>
+                    <enumerationValue key="pie">
+                        Pie Chart
+                    </enumerationValue>
+                </enumerationValues>
+            </property>
+            <property
+                key="title"
+                type="string"
+                required="false">
+                <caption>Chart Title</caption>
+                <description>Title displayed above chart.</description>
+            </property>
         </propertyGroup>
-
     </properties>
-
 </widget>

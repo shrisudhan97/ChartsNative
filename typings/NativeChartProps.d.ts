@@ -6,10 +6,14 @@
 import { EditableValue } from "mendix";
 import { CSSProperties } from "react";
 
+export type ChartTypeEnum = "bar" | "pie";
+
 export interface NativeChartProps<Style> {
     name: string;
     style: Style[];
     chartJson: EditableValue<string>;
+    chartType: ChartTypeEnum;
+    title: string;
 }
 
 export interface NativeChartPreviewProps {
@@ -24,4 +28,6 @@ export interface NativeChartPreviewProps {
     renderMode: "design" | "xray" | "structure";
     translate: (text: string) => string;
     chartJson: string;
+    chartType: ChartTypeEnum;
+    title: string;
 }

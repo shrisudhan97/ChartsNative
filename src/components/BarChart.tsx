@@ -1,8 +1,19 @@
 import React,{ReactElement,useState}from"react";
-import{View,Text}from"react-native";
-import Svg,{Rect,Line,Text as SvgText}from"react-native-svg";
-import{mergeNativeStyles}from"@mendix/pluggable-widgets-tools";
-import{CustomStyle}from"./CustomStyle";
+import{
+View,
+Text
+}from"react-native";
+import Svg,{
+Rect,
+Line,
+Text as SvgText
+}from"react-native-svg";
+import{
+mergeNativeStyles
+}from"@mendix/pluggable-widgets-tools";
+import{
+CustomStyle
+}from"./CustomStyle";
 
 interface ChartConfig{
 chartHeight?:number;
@@ -39,7 +50,8 @@ chartConfig?:ChartConfig;
 
 const defaultStyle:CustomStyle={
 container:{
-padding:0,
+width:"100%",
+height:300,
 backgroundColor:"#F1F1F2"
 },
 title:{
@@ -68,113 +80,164 @@ color:"#555555"
 }
 };
 
+
 export function BarChart({
 chartJson,
 style,
 chartConfig
 }:Props):ReactElement{
 
+
 const styles=mergeNativeStyles(
 defaultStyle,
 style??[]
 );
 
+
 const[
-containerWidth,
-setContainerWidth
-]=useState(300);
+layout,
+setLayout
+]=useState({
+width:300,
+height:300
+});
+
 
 let chart:ChartData;
 
+
 try{
 chart=JSON.parse(chartJson);
-}catch{
+}
+catch{
 return(
 <View style={styles.container}>
-<Text>Invalid Chart JSON</Text>
+<Text>
+Invalid Chart JSON
+</Text>
 </View>
 );
 }
+
 
 if(!chart.data||chart.data.length===0){
 return(
 <View style={styles.container}>
-<Text>No Data Available</Text>
+<Text>
+No Data Available
+</Text>
 </View>
 );
 }
 
-const width=containerWidth;
+
+
+const width=layout.width;
+
 
 const height=
-chartConfig?.chartHeight??300;
+chartConfig?.chartHeight ??
+layout.height;
+
 
 const left=
-chartConfig?.chartLeft??50;
+chartConfig?.chartLeft ??
+50;
 
-const bottom=
-chartConfig?.chartBottom??240;
 
 const top=
-chartConfig?.chartTop??70;
+chartConfig?.chartTop ??
+70;
+
+
+const bottom=
+chartConfig?.chartBottom ??
+(height-60);
+
+
 
 const graphHeight=
 bottom-top;
 
+
 const graphWidth=
-width-left-(chartConfig?.barGap??30);
+width-left-20;
+
+
 
 const maxValue=
 Math.max(
 ...chart.data.map(item=>item.value)
 )||1;
 
+
 const barSpace=
 graphWidth/chart.data.length;
 
-const finalBarWidth=
-chartConfig?.barWidth&&chartConfig.barWidth>0
-?chartConfig.barWidth
-:Math.min(
+
+
+const barWidth=
+chartConfig?.barWidth ??
+Math.min(
 35,
-barSpace*0.55
+barSpace*0.5
 );
+
+
 
 return(
 <View
 style={styles.container}
-onLayout={event=>{
-const w=event.nativeEvent.layout.width;
-if(w>0){
-setContainerWidth(w);
+onLayout={
+event=>{
+
+const{
+width,
+height
+}=event.nativeEvent.layout;
+
+
+if(width>0&&height>0){
+
+setLayout({
+width,
+height
+});
+
 }
-}}
+
+}
+}
 >
+
 
 <Svg
 width={width}
 height={height}
 >
 
+
 <SvgText
 x={width/2}
-y={chartConfig?.titleY??30}
-fontSize={Number(styles.title.fontSize??20)}
-fontFamily={String(styles.title.fontFamily??"Arial")}
-fontWeight={String(styles.title.fontWeight??"bold")}
-fill={String(styles.title.color??"#222222")}
+y={chartConfig?.titleY??35}
+fontSize={20}
+fontWeight="bold"
+fill="#222"
 textAnchor="middle"
 >
 {chart.title}
 </SvgText>
 
+
+
 {
-chart.showGrid!==false&&
+chart.showGrid!==false &&
 [0,1,2,3,4].map(i=>{
 
 const y=
 bottom-
 (graphHeight/4)*i;
+
 
 return(
 <Line
@@ -191,43 +254,43 @@ strokeDasharray="4 4"
 })
 }
 
+
+
 {
 chart.data.map((item,index)=>{
 
+
 const barHeight=
-(item.value/maxValue)*
+(item.value/maxValue)
+*
 graphHeight;
+
 
 const x=
 left+
 index*barSpace+
-(barSpace-finalBarWidth)/2;
+(barSpace-barWidth)/2;
+
 
 const y=
 bottom-barHeight;
+
+
 
 return(
 <React.Fragment
 key={index}
 >
-    {
+
+
+{
 chart.showValues!==false&&
 (
 <SvgText
-x={x+finalBarWidth/2}
+x={x+barWidth/2}
 y={y-8}
-fontSize={
-Number(styles.valueLabel.fontSize??11)
-}
-fontFamily={
-String(styles.valueLabel.fontFamily??"Arial")
-}
-fontWeight={
-String(styles.valueLabel.fontWeight??"normal")
-}
-fill={
-String(styles.valueLabel.color??"#555555")
-}
+fontSize={11}
+fill="#555"
 textAnchor="middle"
 >
 {item.value}
@@ -235,40 +298,30 @@ textAnchor="middle"
 )
 }
 
+
+
 <Rect
 x={x}
 y={y}
-width={finalBarWidth}
+width={barWidth}
 height={barHeight}
-fill={
-item.color||
-"#4A90E2"
-}
-rx="4"
+fill={item.color}
+rx={5}
 />
 
+
+
 <SvgText
-x={x+finalBarWidth/2}
-y={
-bottom+
-(chartConfig?.labelGap??18)
-}
-fontSize={
-Number(styles.label.fontSize??10)
-}
-fontFamily={
-String(styles.label.fontFamily??"Arial")
-}
-fontWeight={
-String(styles.label.fontWeight??"normal")
-}
-fill={
-String(styles.label.color??"#777777")
-}
+x={x+barWidth/2}
+y={bottom+18}
+fontSize={10}
+fill="#777"
 textAnchor="middle"
 >
 {item.label}
 </SvgText>
+
+
 
 </React.Fragment>
 );
@@ -276,69 +329,37 @@ textAnchor="middle"
 })
 }
 
+
+
+
 {
-chart.xAxisTitle&&
+chart.xAxisTitle &&
 (
 <SvgText
 x={width/2}
 y={height-10}
-fontSize={
-Number(styles.axisLabel.fontSize??12)
-}
-fontFamily={
-String(styles.axisLabel.fontFamily??"Arial")
-}
-fontWeight={
-String(styles.axisLabel.fontWeight??"normal")
-}
-fill={
-String(styles.axisLabel.color??"#333333")
-}
+fontSize={12}
+fill="#333"
 textAnchor="middle"
 >
 {chart.xAxisTitle}
 </SvgText>
 )
 }
+
+
+
 {
-chart.yAxisTitle&&
+chart.yAxisTitle &&
 (
 <SvgText
-x={
-Number(
-chartConfig?.yAxisLabelGap??15
-)
-}
-y={
-height/2
-}
-fontSize={
-Number(
-styles.axisLabel.fontSize??12
-)
-}
-fontFamily={
-String(
-styles.axisLabel.fontFamily??"Arial"
-)
-}
-fontWeight={
-String(
-styles.axisLabel.fontWeight??"normal"
-)
-}
-fill={
-String(
-styles.axisLabel.color??"#333333"
-)
-}
+x={15}
+y={height/2}
+fontSize={12}
+fill="#333"
 textAnchor="middle"
 transform={
-`rotate(-90 ${
-Number(
-chartConfig?.yAxisLabelGap??15
-)
-} ${height/2})`
+`rotate(-90 15 ${height/2})`
 }
 >
 {chart.yAxisTitle}
@@ -346,7 +367,10 @@ chartConfig?.yAxisLabelGap??15
 )
 }
 
+
+
 </Svg>
+
 
 </View>
 );
